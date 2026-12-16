@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gửi Honey của toi ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Quicksand', sans-serif;
+      background-color: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Video nền toàn màn hình */
+    #bg-video {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      min-width: 100%;
+      min-height: 100%;
+      width: auto;
+      height: auto;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+      object-fit: cover;
+    }
+
+    /* Lớp phủ nhẹ giúp chữ dễ đọc hơn trên nền neon */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 0, 20, 0.25);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Khung chứa phong bì xuất hiện sau 2 giây */
+    .stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transform: scale(0.7) translateY(30px);
+      animation: envelopeAppear 1.5s cubic-bezier(0.22, 1, 0.36, 1) 2s forwards;
+    }
+
+    @keyframes envelopeAppear {
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Phong bì màu hồng */
+    .envelope-wrapper {
+      position: relative;
+      width: 320px;
+      height: 210px;
+      background: #ff85a2;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(255, 77, 148, 0.55), 0 0 25px rgba(255, 133, 162, 0.4);
+      cursor: pointer;
+      transition: transform 0.4s ease;
+    }
+
+    .envelope-wrapper:hover:not(.open) {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    /* Nắp trên phong bì */
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      border-top: 118px solid #ff5c8a;
+      border-radius: 12px 12px 0 0;
+      transform-origin: top;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s 0.3s;
+      z-index: 4;
+    }
+
+    /* Thân dưới và 2 bên phong bì */
+    .pocket {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .pocket::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 160px solid #ff7096;
+      border-right: 160px solid #ff7096;
+      border-top: 105px solid transparent;
+      border-bottom: 105px solid #ff477e;
+    }
+
+    /* Con dấu trái tim */
+    .heart-seal {
+      position: absolute;
+      top: 96px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      background: #fff0f5;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 22px;
+      color: #ff1e56;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      z-index: 5;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    /* Tờ giấy thư bên trong */
+    .letter {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 280px;
+      height: 170px;
+      transform: translate(-50%, -50%) scale(0.85);
+      background: linear-gradient(180deg, #fff9fb 0%, #ffeef4 100%);
+      border: 2px solid #ffb3c6;
+      border-radius: 16px;
+      padding: 28px 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 112, 150, 0.45);
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      overflow-y: auto;
+      transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+    }
+
+    /* Trạng thái khi mở thư */
+    .envelope-wrapper.open .flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-wrapper.open .heart-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5);
+      pointer-events: none;
+    }
+
+    .envelope-wrapper.open .letter {
+      width: min(90vw, 560px);
+      height: auto;
+      max-height: 82vh;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    /* Nội dung bức thư */
+    .letter-header {
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #d6336c;
+      margin-bottom: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .letter-content {
+      color: #4a1528;
+      font-size: 1.05rem;
+      line-height: 1.75;
+      font-weight: 600;
+      text-align: justify;
+    }
+
+    .letter-content p {
+      margin-bottom: 14px;
+    }
+
+    .letter-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Thanh cuộn tinh tế cho màn hình nhỏ */
+    .letter::-webkit-scrollbar {
+      width: 6px;
+    }
+    .letter::-webkit-scrollbar-thumb {
+      background: #ff85a2;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Đặt file video nền cùng thư mục với file HTML và đổi tên thành video_1.mp4 -->
+  <video id="bg-video" autoplay loop muted playsinline>
+    <source src="video_1.mp4" type="video/mp4">
+  </video>
+
+  <div class="overlay"></div>
+
+  <div class="stage">
+    <div class="envelope-wrapper" id="envelope">
+      <div class="flap"></div>
+      <div class="heart-seal">❤</div>
+      <div class="pocket"></div>
+
+      <div class="letter">
+        <div class="letter-header">💌 Gửi Honey của toi 💌</div>
+        <div class="letter-content">
+          <p>Honey của toi, cảm ơn vì chúng mình đã tìm thấy nhau, nói chuyện và mỉm cười với nhau. Cậu có biết khong? Khoảng thời gian được bên cậu là lúc mà toi mong chờ nhất mỗi ngày, vì ở đó có cậu, được nghe giọng cậu, tiếng cười hay những lúc cậu ngại ngùng và những cậu chuyện thú vị cậu kể với toi.</p>
+          <p>Khong biết cậu có cảm thấy như vậy giống toi khong? Nếu có thì hãy để cho toi biết nha &lt;3. Toi biết cách toi yêu cậu và cách cậu yêu toi có đôi chút khác biệt nhưng không sao hết cậu hãy tự tin yêu toi như cách cậu muốn chỉ cần đó là cậu thì toi luôn đón nhận và đáp lại theo cách yêu của toi. Yêu cậu!</p>
+          <p>Dù cho không có được ở gần bên nhau, cậu phải chịu nhiều thiệt thòi nhưng mà đừng vì thế mà khong mỉm cười nha cậu ơi bởi sẽ luôn có toi là tia nắng soi sáng cho cậu dù có cách xa ngàn dặm. Mình hãy cùng nhau bước tới mục tiêu phía trước nha, toi luôn đồng hành cùng cậu ❤️</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+
+    // Tự động mở lá thư sau khi xuất hiện (2s xuất hiện + 1.5s hiệu ứng + 0.5s dừng = 4s)
+    setTimeout(() => {
+      envelope.classList.add('open');
+    }, 4000);
+
+    // Cho phép bấm vào phong bì nếu muốn đóng/mở thủ công
+    envelope.addEventListener('click', () => {
+      envelope.classList.toggle('open');
+    });
+  </script>
+</body>
+</html>
