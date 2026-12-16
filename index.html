@@ -230,10 +230,7 @@
 </head>
 <body>
 
-  <!-- Đặt file video nền cùng thư mục với file HTML và đổi tên thành video_1.mp4 -->
-  <video id="bg-video" autoplay loop muted playsinline>
-    <source src="video_1.mp4" type="video/mp4">
-  </video>
+  <video id="bg-video" src="./video_1.mp4" autoplay loop muted playsinline webkit-playsinline preload="auto"></video>
 
   <div class="overlay"></div>
 
@@ -256,16 +253,27 @@
 
   <script>
     const envelope = document.getElementById('envelope');
+    const bgVideo = document.getElementById('bg-video');
 
     // Tự động mở lá thư sau khi xuất hiện (2s xuất hiện + 1.5s hiệu ứng + 0.5s dừng = 4s)
     setTimeout(() => {
       envelope.classList.add('open');
     }, 4000);
 
-    // Cho phép bấm vào phong bì nếu muốn đóng/mở thủ công
+    // Cho phép bấm vào phong bì nếu muốn đóng/mở thủ công và kích hoạt video nếu trình duyệt chặn autoplay
     envelope.addEventListener('click', () => {
       envelope.classList.toggle('open');
+      if (bgVideo.paused) {
+        bgVideo.play();
+      }
     });
+
+    // Đảm bảo video chạy khi chạm vào màn hình trên một số trình duyệt di động tiết kiệm pin
+    document.body.addEventListener('touchstart', () => {
+      if (bgVideo.paused) {
+        bgVideo.play();
+      }
+    }, { once: true });
   </script>
 </body>
 </html>
